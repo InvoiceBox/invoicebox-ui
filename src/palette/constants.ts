@@ -1,3 +1,4 @@
+import { brandAlias } from '../theme/palette/alias';
 import { TAbstractPalette } from './types';
 
 export const defaultAbstractPalette: TAbstractPalette = {
@@ -12,3 +13,14 @@ export const defaultAbstractPalette: TAbstractPalette = {
     neutralFoggy: '#ccc',
     neutralBrutal: '#999',
 };
+
+/** Палитра бренда для компонентов либы: `secondary` красит выбор — чекбоксы, переключатели, календарь */
+export const rtkAbstractPalette: TAbstractPalette = {
+    ...defaultAbstractPalette,
+    secondary: brandAlias.rtk.accent.default,
+};
+
+export const brandAbstractPalette = {
+    invoicebox: defaultAbstractPalette,
+    rtk: rtkAbstractPalette,
+} as const;
