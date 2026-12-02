@@ -1,5 +1,6 @@
-import alias from './alias';
-import light, { TColorPalette } from './mapped';
+import { TBrand, rtkAlias } from './alias';
+import { lightPalette, rtkLightPalette, TColorPalette } from './mapped';
+import primitives from './primitives';
 
 /**
  * Тёмная тема: не отдельная палитра, а замена токенов страницы (поверхности, текст, иконки, границы)
@@ -25,7 +26,16 @@ const status = {
     info: '#8AB4F8',
 };
 
-const dark: TColorPalette = {
+/**
+ * Маркер под текстом на тёмной странице. Жёлтый под светлым текстом нечитаем (1.9:1), поэтому
+ * приглушён; фиолетовый РТК сохраняет контраст сам.
+ */
+const darkAccentMarker: Record<TBrand, string> = {
+    invoicebox: '#7A6A2E',
+    rtk: rtkAlias.accent.default,
+};
+
+export const createDark = (light: TColorPalette, brand: TBrand): TColorPalette => ({
     ...light,
     text: {
         ...light.text,
@@ -37,9 +47,8 @@ const dark: TColorPalette = {
         error: status.error,
         link: status.info,
         linkHover: '#A9C8FA',
-        defaultInversed: alias.neutral.default,
+        defaultInversed: primitives.grey.default,
         disabled: '#5C666F',
-        onAccent: alias.neutral.default,
     },
     icons: {
         ...light.icons,
@@ -65,8 +74,7 @@ const dark: TColorPalette = {
         messageSuccess: 'rgba(43, 170, 93, 0.14)',
         messageWarning: 'rgba(229, 169, 80, 0.14)',
         messageError: 'rgba(235, 87, 87, 0.14)',
-        // Чистый жёлтый под светлым текстом даёт 1.9:1, приглушённый — 4.3:1 и остаётся узнаваемо жёлтым
-        accentMarker: '#7A6A2E',
+        accentMarker: darkAccentMarker[brand],
         headerGlass: 'rgba(20, 24, 28, 0.92)',
         overlay: 'rgba(0, 0, 0, 0.6)',
         // Код и на тёмной странице чуть глубже фона — иначе панель сливается
@@ -102,6 +110,9 @@ const dark: TColorPalette = {
         delete: { bg: 'rgba(235, 87, 87, 0.22)', text: '#FF9D9D' },
         patch: { bg: 'rgba(129, 90, 220, 0.22)', text: '#BFA5F5' },
     },
-};
+});
 
-export default dark;
+export const darkPalette = createDark(lightPalette, 'invoicebox');
+export const rtkDarkPalette = createDark(rtkLightPalette, 'rtk');
+
+export default darkPalette;
