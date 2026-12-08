@@ -98,6 +98,68 @@ test('скрывает открытый список, пока поле цели
     expect(getComputedStyle(panel).pointerEvents).toBe('auto');
 });
 
+test('скрывает список, когда поле обрезано областью прокрутки внутри окна', () => {
+    let reportIntersection: IntersectionObserverCallback = () => undefined;
+    const observer: IntersectionObserver = {
+        root: null,
+        rootMargin: '0px',
+        thresholds: [Number.EPSILON],
+        observe: jest.fn(),
+        disconnect: jest.fn(),
+        unobserve: jest.fn(),
+        takeRecords: jest.fn(() => []),
+    };
+    const originalObserver = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver');
+    Object.defineProperty(window, 'IntersectionObserver', {
+        configurable: true,
+        value: jest.fn((callback: IntersectionObserverCallback) => {
+            reportIntersection = callback;
+            return observer;
+        }),
+    });
+
+    const scroller = document.createElement('div');
+    scroller.style.overflow = 'auto';
+    document.body.appendChild(scroller);
+    scroller.appendChild(field);
+    const scrollerTop = 100;
+    const scrollFieldTo = (top: number) => {
+        fieldTop = top;
+        const visibleHeight = Math.max(0, Math.min(fieldHeight, fieldTop + fieldHeight - scrollerTop));
+        act(() => {
+            scroller.dispatchEvent(new Event('scroll'));
+            reportIntersection(
+                [{ intersectionRect: rect(scrollerTop, visibleHeight) } as IntersectionObserverEntry],
+                observer,
+            );
+        });
+    };
+
+    try {
+        fieldTop = 120;
+        const { panel } = render('Список ролей');
+
+        scrollFieldTo(scrollerTop - fieldHeight + 1);
+        expect(getComputedStyle(panel).visibility).toBe('visible');
+
+        scrollFieldTo(scrollerTop - fieldHeight);
+        expect(getComputedStyle(panel).visibility).toBe('hidden');
+        expect(getComputedStyle(panel).pointerEvents).toBe('none');
+
+        scrollFieldTo(120);
+        expect(getComputedStyle(panel).visibility).toBe('visible');
+        expect(getComputedStyle(panel).pointerEvents).toBe('auto');
+        expect(observer.observe).toHaveBeenCalledWith(field);
+
+        render('Список ролей', false);
+        expect(observer.disconnect).toHaveBeenCalledTimes(1);
+    } finally {
+        scroller.remove();
+        if (originalObserver) Object.defineProperty(window, 'IntersectionObserver', originalObserver);
+        else Reflect.deleteProperty(window, 'IntersectionObserver');
+    }
+});
+
 test('отслеживает сдвиг поля без рендера Dropdown и прекращает измерения при закрытии', () => {
     jest.useFakeTimers();
     try {

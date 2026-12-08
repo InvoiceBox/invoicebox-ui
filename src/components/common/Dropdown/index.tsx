@@ -22,7 +22,7 @@ type TFieldRect = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
 
 type TLayout = TPosition &
     TFieldRect & {
-        isAnchorVisible: boolean;
+        isAnchorInViewport: boolean;
         maxHeight?: number;
     };
 
@@ -91,13 +91,14 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         const anchorRef = useRef<HTMLSpanElement>(null);
         const [panel, setPanel] = useState<HTMLDivElement | null>(null);
         const [layout, setLayout] = useState<TLayout | null>(null);
+        const [isFieldIntersecting, setIsFieldIntersecting] = useState(true);
         const lastLayout = useRef<TLayout | null>(null);
 
         const updateLayout = useCallback(
             (rect = anchorRef.current?.parentElement?.getBoundingClientRect()) => {
                 if (!rect) return;
                 const viewportHeight = window.innerHeight;
-                const isAnchorVisible =
+                const isAnchorInViewport =
                     rect.bottom > 0 &&
                     rect.top < viewportHeight &&
                     rect.right > 0 &&
@@ -117,7 +118,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                 if (
                     prev &&
                     isSameFieldRect(prev, rect) &&
-                    prev.isAnchorVisible === isAnchorVisible &&
+                    prev.isAnchorInViewport === isAnchorInViewport &&
                     prev.maxHeight === maxHeight &&
                     prev.isAbove === isAbove &&
                     prev.offset === offset
@@ -130,7 +131,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                     left: rect.left,
                     width: rect.width,
                     height: rect.height,
-                    isAnchorVisible,
+                    isAnchorInViewport,
                     maxHeight,
                     isAbove,
                     offset,
@@ -146,6 +147,30 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         useLayoutEffect(() => {
             if (isOpen || !layout) updateLayout();
         });
+
+        useLayoutEffect(() => {
+            const field = anchorRef.current?.parentElement;
+            if (!isOpen || !field || typeof IntersectionObserver === 'undefined') {
+                setIsFieldIntersecting(true);
+                return undefined;
+            }
+
+            // Родитель с overflow может обрезать поле внутри окна.
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const { intersectionRect } = entries[entries.length - 1];
+                    setIsFieldIntersecting(intersectionRect.width > 0 && intersectionRect.height > 0);
+                },
+                // Нулевой порог считает касание границы пересечением.
+                { threshold: Number.EPSILON },
+            );
+            observer.observe(field);
+
+            return () => {
+                observer.disconnect();
+                observer.takeRecords();
+            };
+        }, [isOpen]);
 
         useLayoutEffect(() => {
             if (!isOpen) return undefined;
@@ -215,7 +240,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                                 ref={setWrapperRef}
                                 role={role}
                                 $isVisible={isOpen}
-                                $isAnchorVisible={layout.isAnchorVisible}
+                                $isAnchorVisible={layout.isAnchorInViewport && isFieldIntersecting}
                                 $isAutoPosition={isAutoPosition}
                                 style={{
                                     ...(layout.isAbove ? { bottom: layout.offset } : { top: layout.offset }),
