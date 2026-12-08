@@ -56,7 +56,7 @@ type TProps = {
 
 export const ThemeModeProvider: FC<TProps> = ({ children, storageKey = 'theme', defaultMode = 'system' }) => {
     const [mode, setModeState] = useState<TThemeMode>(defaultMode);
-    const [systemDark, setSystemDark] = useState(false);
+    const [systemDark, setSystemDark] = useState<boolean | null>(null);
 
     useEffect(() => {
         const stored = readMode(storageKey);
@@ -69,11 +69,14 @@ export const ThemeModeProvider: FC<TProps> = ({ children, storageKey = 'theme', 
         return () => mq.removeEventListener('change', onChange);
     }, [storageKey]);
 
-    const dark = mode === 'dark' || (mode === 'system' && systemDark);
+    const dark = mode === 'dark' || (mode === 'system' && systemDark === true);
+    // До чтения настроек сохраняем тему, которую уже выставил скрипт инициализации.
+    const theme = systemDark === null ? null : dark ? 'dark' : 'light';
 
     useEffect(() => {
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    }, [dark]);
+        const { dataset } = document.documentElement;
+        if (theme && dataset.theme !== theme) dataset.theme = theme;
+    }, [theme]);
 
     const setMode = useCallback(
         (next: TThemeMode) => {

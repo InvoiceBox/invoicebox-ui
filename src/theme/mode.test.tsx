@@ -82,6 +82,23 @@ describe('ThemeModeProvider и ThemeSwitcher', () => {
         render();
         expect(button('Как в системе').getAttribute('aria-pressed')).toBe('true');
     });
+
+    it('сохраняет тёмную тему, выставленную до запуска React', () => {
+        localStorage.setItem('theme', 'dark');
+        new Function(getThemeModeInitScript())();
+        const observer = new MutationObserver(() => undefined);
+        observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+        try {
+            render();
+
+            expect(document.documentElement.dataset.theme).toBe('dark');
+            expect(button('Тёмная').getAttribute('aria-pressed')).toBe('true');
+            expect(observer.takeRecords()).toHaveLength(0);
+        } finally {
+            observer.disconnect();
+        }
+    });
 });
 
 describe('getThemeModeInitScript', () => {
