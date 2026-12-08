@@ -23,6 +23,7 @@ type TLayout = TPosition & {
     left: number;
     width: number;
     height: number;
+    isAnchorVisible: boolean;
 };
 
 const getAutoPosition = (field: DOMRect, panelHeight: number, gap: number): TPosition => {
@@ -89,6 +90,8 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
             if (!field) return;
 
             const rect = field.getBoundingClientRect();
+            const isAnchorVisible =
+                rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
             const { isAbove, offset } =
                 isAutoPosition && panel
                     ? getAutoPosition(rect, panel.getBoundingClientRect().height, positionVertical)
@@ -101,6 +104,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                 prev.left === rect.left &&
                 prev.width === rect.width &&
                 prev.height === rect.height &&
+                prev.isAnchorVisible === isAnchorVisible &&
                 prev.isAbove === isAbove &&
                 prev.offset === offset
             ) {
@@ -112,6 +116,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                 left: rect.left,
                 width: rect.width,
                 height: rect.height,
+                isAnchorVisible,
                 isAbove,
                 offset,
             };
@@ -182,6 +187,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                                 ref={setWrapperRef}
                                 role={role}
                                 $isVisible={isOpen}
+                                $isAnchorVisible={layout.isAnchorVisible}
                                 style={layout.isAbove ? { bottom: layout.offset } : { top: layout.offset }}
                                 $positionLeft={positionLeft}
                                 $positionRight={positionRight}

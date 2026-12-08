@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, Root } from 'react-dom/client';
 import { Dropdown } from '.';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -19,50 +19,81 @@ const rect = (top: number, height: number): DOMRect => ({
     toJSON: () => ({}),
 });
 
-test('перепривязывает открытый список при загрузке опций и сдвиге поля без изменения его размера', () => {
-    const field = document.createElement('div');
+const fieldHeight = 56;
+const gap = -1;
+let field: HTMLDivElement;
+let root: Root;
+let fieldTop: number;
+let panelHeight: number;
+
+beforeEach(() => {
+    field = document.createElement('div');
     document.body.appendChild(field);
-    const root = createRoot(field);
-    const fieldHeight = 56;
-    const gap = -1;
-    let fieldTop = window.innerHeight - 240;
-    let panelHeight = 100;
+    root = createRoot(field);
+    fieldTop = window.innerHeight - 240;
+    panelHeight = 100;
     jest.spyOn(field, 'getBoundingClientRect').mockImplementation(() => rect(fieldTop, fieldHeight));
+});
 
-    const setPanel = (panel: HTMLDivElement | null) => {
-        if (panel) {
-            jest.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => rect(0, panelHeight));
-        }
-    };
-    const render = (children: string) =>
-        act(() => {
-            root.render(
-                <Dropdown ref={setPanel} isOpen isAutoPosition positionVertical={gap} width="100%">
-                    {children}
-                </Dropdown>,
-            );
-        });
+afterEach(() => {
+    act(() => root.unmount());
+    field.remove();
+    jest.restoreAllMocks();
+});
 
-    try {
-        render('Загружаем роли…');
-        const portal = document.querySelector<HTMLDivElement>('[data-invoicebox-dropdown]');
-        const panel = portal?.firstElementChild;
-        if (!portal || !(panel instanceof HTMLDivElement)) throw new Error('Портал списка не отрисован');
-        expect(portal.style.top).toBe(`${fieldTop}px`);
-        expect(panel.style.top).toBe('55px');
+const setPanel = (panel: HTMLDivElement | null) => {
+    if (panel) jest.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => rect(0, panelHeight));
+};
 
-        panelHeight = 294;
-        render('Список ролей');
-        expect(panel.style.top).toBe('');
-        expect(panel.style.bottom).toBe('55px');
+const render = (children: string, isOpen = true) => {
+    act(() => {
+        root.render(
+            <Dropdown ref={setPanel} isOpen={isOpen} isAutoPosition positionVertical={gap} width="100%">
+                {children}
+            </Dropdown>,
+        );
+    });
+    const portal = document.querySelector<HTMLDivElement>('[data-invoicebox-dropdown]');
+    const panel = portal?.firstElementChild;
+    if (!portal || !(panel instanceof HTMLDivElement)) throw new Error('Портал списка не отрисован');
+    return { portal, panel };
+};
 
-        fieldTop -= 120;
-        render('Список ролей');
-        expect(portal.style.top).toBe(`${fieldTop}px`);
-        expect(panel.style.bottom).toBe('');
-        expect(panel.style.top).toBe('55px');
-    } finally {
-        act(() => root.unmount());
-        field.remove();
-    }
+test('перепривязывает открытый список при загрузке опций и сдвиге поля без изменения его размера', () => {
+    const { portal, panel } = render('Загружаем роли…');
+    expect(portal.style.top).toBe(`${fieldTop}px`);
+    expect(panel.style.top).toBe('55px');
+
+    panelHeight = 294;
+    render('Список ролей');
+    expect(panel.style.top).toBe('');
+    expect(panel.style.bottom).toBe('55px');
+
+    fieldTop -= 120;
+    render('Список ролей');
+    expect(portal.style.top).toBe(`${fieldTop}px`);
+    expect(panel.style.bottom).toBe('');
+    expect(panel.style.top).toBe('55px');
+});
+
+test('скрывает открытый список, пока поле целиком за пределами окна', () => {
+    fieldTop = window.innerHeight - 110;
+    const visibleFieldTop = fieldTop;
+    const { panel } = render('Список ролей');
+    expect(panel.style.bottom).toBe('55px');
+    expect(getComputedStyle(panel).visibility).toBe('visible');
+
+    fieldTop = -fieldHeight;
+    act(() => {
+        window.dispatchEvent(new Event('scroll'));
+    });
+    expect(getComputedStyle(panel).visibility).toBe('hidden');
+    expect(getComputedStyle(panel).pointerEvents).toBe('none');
+
+    fieldTop = visibleFieldTop;
+    act(() => {
+        window.dispatchEvent(new Event('scroll'));
+    });
+    expect(getComputedStyle(panel).visibility).toBe('visible');
+    expect(getComputedStyle(panel).pointerEvents).toBe('auto');
 });

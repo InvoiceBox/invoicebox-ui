@@ -35,6 +35,7 @@ const visible = css`
 
 export const Wrapper = styled.div<{
     $isVisible: boolean;
+    $isAnchorVisible: boolean;
     $positionLeft: string;
     $positionRight: string;
     $minWidth: string;
@@ -62,6 +63,12 @@ export const Wrapper = styled.div<{
     z-index: ${({ $zIndex }) => $zIndex ?? 5};
 
     ${({ $isVisible }) => ($isVisible ? visible : hidden)};
+    ${({ $isAnchorVisible }) =>
+        !$isAnchorVisible &&
+        css`
+            visibility: hidden;
+            pointer-events: none;
+        `};
 
     ${reducedMotion}
 `;
