@@ -123,6 +123,8 @@ describe('createRealtime', () => {
     it('оставляет только новый клиент при перезапуске из обработчика connecting', async () => {
         const { fake, realtime } = setup();
         const nextStart = { ...START, url: 'wss://next.test/realtime' };
+        const statuses: string[] = [];
+        realtime.subscribeStatus((status) => statuses.push(status));
 
         realtime.start({
             ...START,
@@ -136,8 +138,28 @@ describe('createRealtime', () => {
 
         expect(fake.clients).toHaveLength(1);
         expect(fake.last().url).toBe(nextStart.url);
+        expect(statuses).toEqual(['disabled', 'connecting']);
         realtime.stop();
         expect(fake.last().isDisconnected).toBe(true);
+    });
+
+    it('сообщает подписчикам о выключении при повторном stop из обработчика disabled', async () => {
+        const { fake, realtime } = setup();
+        const statuses: string[] = [];
+        realtime.subscribeStatus((status) => statuses.push(status));
+
+        realtime.start({
+            ...START,
+            onStatus: (status) => {
+                if (status === 'disabled') realtime.stop();
+            },
+        });
+        await flush();
+        fake.last().open();
+        realtime.stop();
+
+        expect(fake.last().isDisconnected).toBe(true);
+        expect(statuses).toEqual(['connecting', 'connected', 'disabled']);
     });
 
     it('исключение обработчика не выходит наружу и не мешает другим обработчикам и следующим сигналам', async () => {

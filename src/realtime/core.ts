@@ -107,6 +107,7 @@ export const createRealtime = ({
     const resyncTimers = new Map<string, TTimerId>();
 
     let status: TRealtimeStatus = 'disabled';
+    let statusRevision = 0;
     let onStatusOption: TRealtimeStatusListener | undefined;
     let contour: TRealtimeContour | null = null;
     let client: TRealtimeClient | null = null;
@@ -141,10 +142,10 @@ export const createRealtime = ({
         }
 
         status = next;
-        const current = session;
+        const revision = ++statusRevision;
         if (onStatusOption) callSafely(onStatusOption, next);
         for (const listener of Array.from(statusListeners)) {
-            if (current !== session || status !== next) break;
+            if (revision !== statusRevision) break;
             callSafely(listener, next);
         }
     };
