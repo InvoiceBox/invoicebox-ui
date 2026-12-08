@@ -416,11 +416,15 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
         }
 
         if (optionGroups.length) {
+            const list = <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>;
+            if (dropdownHeader == null || typeof dropdownHeader === 'boolean') return list;
+
+            // С текстовой шапкой и списком тоже прокручивается вся панель.
             return (
-                <>
+                <div>
                     {dropdownHeader}
-                    <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>
-                </>
+                    {list}
+                </div>
             );
         }
 

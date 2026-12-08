@@ -1,9 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import React, { act } from 'react';
+import React, { act, ReactNode } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { Dropdown } from '.';
+import { Scrollbar } from '../Scrollbar';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -45,7 +46,7 @@ const setPanel = (panel: HTMLDivElement | null) => {
     if (panel) jest.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => rect(0, panelHeight));
 };
 
-const render = (children: string, isOpen = true) => {
+const render = (children: ReactNode, isOpen = true) => {
     act(() => {
         root.render(
             <Dropdown ref={setPanel} isOpen={isOpen} isAutoPosition positionVertical={gap} width="100%">
@@ -195,4 +196,26 @@ test('ограничивает высоту списка по окну и пер
     });
     expect(panel.style.maxHeight).toBe('180px');
     expect(panel.style.bottom).toBe('-24px');
+});
+
+test('прокручивает панель целиком, когда в ней есть шапка и список вариантов', () => {
+    jest.replaceProperty(window, 'innerHeight', 240);
+    fieldTop = 100;
+    const options = <Scrollbar maxHeight={294}>Список ролей</Scrollbar>;
+
+    const { panel } = render(options);
+    expect(getComputedStyle(panel).display).toBe('flex');
+
+    panelHeight = 350;
+    render(
+        <>
+            <div style={{ height: 250 }}>Шапка списка</div>
+            {options}
+        </>,
+    );
+
+    expect(panel.style.maxHeight).toBe('240px');
+    expect(getComputedStyle(panel).overflowY).toBe('auto');
+    expect(getComputedStyle(panel).display).toBe('block');
+    expect(getComputedStyle(panel.lastElementChild as Element).maxHeight).toBe('294px');
 });

@@ -70,14 +70,10 @@ export const Wrapper = styled.div<{
             box-sizing: border-box;
             overflow-y: auto;
 
-            /* У Select и Autocomplete варианты прокручиваются внутри Scrollbar. */
-            &:has(> ${ScrollbarWrapper}) {
+            /* Без шапки Scrollbar сам сжимается до высоты панели. Со шапкой прокручивается вся панель. */
+            &:has(> ${ScrollbarWrapper}:only-child) {
                 display: flex;
                 flex-direction: column;
-
-                > :not(${ScrollbarWrapper}) {
-                    flex: none;
-                }
             }
         `};
 
