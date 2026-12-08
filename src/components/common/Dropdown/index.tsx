@@ -18,13 +18,15 @@ type TPosition = {
     offset: number;
 };
 
-type TLayout = TPosition & {
-    top: number;
-    left: number;
-    width: number;
-    height: number;
-    isAnchorVisible: boolean;
-};
+type TFieldRect = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
+
+type TLayout = TPosition &
+    TFieldRect & {
+        isAnchorVisible: boolean;
+    };
+
+const isSameFieldRect = (a: TFieldRect, b: TFieldRect) =>
+    a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
 
 const getAutoPosition = (field: DOMRect, panelHeight: number, gap: number): TPosition => {
     const viewportHeight = window.innerHeight;
@@ -85,44 +87,44 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         const [layout, setLayout] = useState<TLayout | null>(null);
         const lastLayout = useRef<TLayout | null>(null);
 
-        const updateLayout = useCallback(() => {
-            const field = anchorRef.current?.parentElement;
-            if (!field) return;
+        const updateLayout = useCallback(
+            (rect = anchorRef.current?.parentElement?.getBoundingClientRect()) => {
+                if (!rect) return;
+                const isAnchorVisible =
+                    rect.bottom > 0 &&
+                    rect.top < window.innerHeight &&
+                    rect.right > 0 &&
+                    rect.left < window.innerWidth;
+                const { isAbove, offset } =
+                    isAutoPosition && panel
+                        ? getAutoPosition(rect, panel.getBoundingClientRect().height, positionVertical)
+                        : { isAbove: isTopPosition, offset: rect.height + positionVertical };
 
-            const rect = field.getBoundingClientRect();
-            const isAnchorVisible =
-                rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
-            const { isAbove, offset } =
-                isAutoPosition && panel
-                    ? getAutoPosition(rect, panel.getBoundingClientRect().height, positionVertical)
-                    : { isAbove: isTopPosition, offset: rect.height + positionVertical };
+                const prev = lastLayout.current;
+                if (
+                    prev &&
+                    isSameFieldRect(prev, rect) &&
+                    prev.isAnchorVisible === isAnchorVisible &&
+                    prev.isAbove === isAbove &&
+                    prev.offset === offset
+                ) {
+                    return;
+                }
 
-            const prev = lastLayout.current;
-            if (
-                prev &&
-                prev.top === rect.top &&
-                prev.left === rect.left &&
-                prev.width === rect.width &&
-                prev.height === rect.height &&
-                prev.isAnchorVisible === isAnchorVisible &&
-                prev.isAbove === isAbove &&
-                prev.offset === offset
-            ) {
-                return;
-            }
-
-            const next = {
-                top: rect.top,
-                left: rect.left,
-                width: rect.width,
-                height: rect.height,
-                isAnchorVisible,
-                isAbove,
-                offset,
-            };
-            lastLayout.current = next;
-            setLayout(next);
-        }, [isAutoPosition, isTopPosition, panel, positionVertical]);
+                const next = {
+                    top: rect.top,
+                    left: rect.left,
+                    width: rect.width,
+                    height: rect.height,
+                    isAnchorVisible,
+                    isAbove,
+                    offset,
+                };
+                lastLayout.current = next;
+                setLayout(next);
+            },
+            [isAutoPosition, isTopPosition, panel, positionVertical],
+        );
 
         // После обновления React поле может сдвинуться без изменения размеров, а список
         // может вырасти после загрузки вариантов. Измеряем оба элемента до отрисовки.
@@ -133,10 +135,11 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         useLayoutEffect(() => {
             if (!isOpen) return undefined;
 
-            window.addEventListener('scroll', updateLayout, true);
-            window.addEventListener('resize', updateLayout);
+            const refreshLayout = () => updateLayout();
+            window.addEventListener('scroll', refreshLayout, true);
+            window.addEventListener('resize', refreshLayout);
 
-            const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateLayout);
+            const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refreshLayout);
             if (observer) {
                 if (panel) observer.observe(panel, { box: 'border-box' });
                 for (let el = anchorRef.current?.parentElement; el; el = el.parentElement) {
@@ -144,9 +147,19 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                 }
             }
 
+            // Соседние элементы могут сдвинуть поле, не меняя размеры наблюдаемых элементов.
+            const trackField = () => {
+                const rect = anchorRef.current?.parentElement?.getBoundingClientRect();
+                const previous = lastLayout.current;
+                if (rect && (!previous || !isSameFieldRect(previous, rect))) updateLayout(rect);
+                frame = window.requestAnimationFrame(trackField);
+            };
+            let frame = window.requestAnimationFrame(trackField);
+
             return () => {
-                window.removeEventListener('scroll', updateLayout, true);
-                window.removeEventListener('resize', updateLayout);
+                window.cancelAnimationFrame(frame);
+                window.removeEventListener('scroll', refreshLayout, true);
+                window.removeEventListener('resize', refreshLayout);
                 observer?.disconnect();
             };
         }, [isOpen, panel, updateLayout]);

@@ -97,3 +97,22 @@ test('скрывает открытый список, пока поле цели
     expect(getComputedStyle(panel).visibility).toBe('visible');
     expect(getComputedStyle(panel).pointerEvents).toBe('auto');
 });
+
+test('отслеживает сдвиг поля без рендера Dropdown и прекращает измерения при закрытии', () => {
+    jest.useFakeTimers();
+    try {
+        const { portal } = render('Список ролей');
+
+        fieldTop -= 120;
+        act(() => jest.advanceTimersByTime(17));
+        expect(portal.style.top).toBe(`${fieldTop}px`);
+
+        render('Список ролей', false);
+        const measureField = jest.mocked(field.getBoundingClientRect);
+        measureField.mockClear();
+        act(() => jest.advanceTimersByTime(32));
+        expect(measureField).not.toHaveBeenCalled();
+    } finally {
+        jest.useRealTimers();
+    }
+});
