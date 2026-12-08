@@ -1,5 +1,8 @@
 import React, {
+    Children,
+    Fragment,
     forwardRef,
+    isValidElement,
     ReactNode,
     TransitionEvent,
     useCallback,
@@ -12,6 +15,7 @@ import * as S from './styles';
 import { DROPDOWN_PORTAL_ATTR } from '../../../hooks/useOutsideClick';
 import { useComponentPalette } from '../../../palette';
 import { TDropdownPalette } from './palette';
+import { Scrollbar } from '../Scrollbar';
 
 type TPosition = {
     isAbove: boolean;
@@ -28,6 +32,14 @@ type TLayout = TPosition &
 
 const isSameFieldRect = (a: TFieldRect, b: TFieldRect) =>
     a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
+
+const hasOnlyScrollbar = (children: ReactNode): boolean => {
+    const content = Children.toArray(children);
+    if (content.length !== 1 || !isValidElement(content[0])) return false;
+
+    const [child] = content;
+    return child.type === Fragment ? hasOnlyScrollbar(child.props.children) : child.type === Scrollbar;
+};
 
 const getAutoPosition = (
     field: DOMRect,
@@ -251,6 +263,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                                 $isVisible={isOpen}
                                 $isAnchorVisible={layout.isAnchorInViewport && isFieldIntersecting}
                                 $isAutoPosition={isAutoPosition}
+                                $fitScrollbar={isAutoPosition && hasOnlyScrollbar(children)}
                                 style={{
                                     ...(layout.isAbove ? { bottom: layout.offset } : { top: layout.offset }),
                                     maxHeight: layout.maxHeight,

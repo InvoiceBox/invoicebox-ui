@@ -1,7 +1,6 @@
 import styled, { css } from 'styled-components';
 import { TDropdownPalette } from './palette';
 import { reducedMotion } from '../../../utils/reducedMotion';
-import { Wrapper as ScrollbarWrapper } from '../Scrollbar/styles';
 
 // Невидимый якорь в потоке: по его родителю (поле-триггер) считаем позицию портал-дропдауна.
 // display:none — не влияет на вёрстку, но parentElement (само поле) доступен для измерений.
@@ -38,6 +37,7 @@ export const Wrapper = styled.div<{
     $isVisible: boolean;
     $isAnchorVisible: boolean;
     $isAutoPosition: boolean;
+    $fitScrollbar: boolean;
     $positionLeft: string;
     $positionRight: string;
     $minWidth: string;
@@ -69,12 +69,13 @@ export const Wrapper = styled.div<{
         css`
             box-sizing: border-box;
             overflow-y: auto;
+        `};
 
-            /* Без шапки Scrollbar сам сжимается до высоты панели. Со шапкой прокручивается вся панель. */
-            &:has(> ${ScrollbarWrapper}:only-child) {
-                display: flex;
-                flex-direction: column;
-            }
+    ${({ $fitScrollbar }) =>
+        $fitScrollbar &&
+        css`
+            display: flex;
+            flex-direction: column;
         `};
 
     ${({ $isVisible }) => ($isVisible ? visible : hidden)};

@@ -198,7 +198,10 @@ test('ограничивает высоту списка по окну и пер
     expect(panel.style.bottom).toBe('-24px');
 });
 
-test('прокручивает панель целиком, когда в ней есть шапка и список вариантов', () => {
+test.each([
+    { type: 'элементом', header: <div style={{ height: 250 }}>Шапка списка</div> },
+    { type: 'текстом', header: 'Описание доступных ролей. '.repeat(60) },
+])('прокручивает панель целиком с шапкой, заданной $type', ({ header }) => {
     jest.replaceProperty(window, 'innerHeight', 240);
     fieldTop = 100;
     const options = <Scrollbar maxHeight={294}>Список ролей</Scrollbar>;
@@ -209,7 +212,7 @@ test('прокручивает панель целиком, когда в ней
     panelHeight = 350;
     render(
         <>
-            <div style={{ height: 250 }}>Шапка списка</div>
+            {header}
             {options}
         </>,
     );
