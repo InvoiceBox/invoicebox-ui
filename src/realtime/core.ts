@@ -141,8 +141,12 @@ export const createRealtime = ({
         }
 
         status = next;
+        const current = session;
         if (onStatusOption) callSafely(onStatusOption, next);
-        Array.from(statusListeners).forEach((listener) => callSafely(listener, next));
+        for (const listener of Array.from(statusListeners)) {
+            if (current !== session || status !== next) break;
+            callSafely(listener, next);
+        }
     };
 
     const clearResyncTimers = () => {
@@ -303,14 +307,14 @@ export const createRealtime = ({
         }
 
         isStarted = true;
-        session += 1;
+        const current = ++session;
         contour = options.contour;
         hasConnected = false;
         isReconnect = false;
         failedConnects = 0;
         setStatus('connecting');
-
-        const current = session;
+        // Обработчик статуса может остановить или перезапустить соединение синхронно.
+        if (current !== session) return;
 
         // без async/await: Babel встроил бы regenerator в стартовый бандл приложения.
         // Чанк библиотеки не загрузился (сеть, новый деплой) — до перезагрузки остаётся опрос
