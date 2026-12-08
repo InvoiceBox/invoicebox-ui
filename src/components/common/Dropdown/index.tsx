@@ -23,24 +23,30 @@ type TFieldRect = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
 type TLayout = TPosition &
     TFieldRect & {
         isAnchorVisible: boolean;
+        maxHeight?: number;
     };
 
 const isSameFieldRect = (a: TFieldRect, b: TFieldRect) =>
     a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
 
-const getAutoPosition = (field: DOMRect, panelHeight: number, gap: number): TPosition => {
-    const viewportHeight = window.innerHeight;
+const getAutoPosition = (
+    field: DOMRect,
+    panelHeight: number,
+    gap: number,
+    viewportHeight: number,
+): TPosition => {
+    const height = Math.min(panelHeight, viewportHeight);
     const spaceBelow = viewportHeight - field.bottom;
     const spaceAbove = field.top;
     const offset = field.height + gap;
 
-    if (spaceBelow >= panelHeight + gap) return { isAbove: false, offset };
-    if (spaceAbove >= panelHeight + gap) return { isAbove: true, offset };
+    if (spaceBelow >= height + gap) return { isAbove: false, offset };
+    if (spaceAbove >= height + gap) return { isAbove: true, offset };
 
     // Если список не помещается целиком, используем сторону с большим запасом места.
     return spaceBelow >= spaceAbove
-        ? { isAbove: false, offset: viewportHeight - field.top - panelHeight }
-        : { isAbove: true, offset: field.bottom - panelHeight };
+        ? { isAbove: false, offset: viewportHeight - field.top - height }
+        : { isAbove: true, offset: field.bottom - height };
 };
 
 export type TProps = {
@@ -90,14 +96,21 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         const updateLayout = useCallback(
             (rect = anchorRef.current?.parentElement?.getBoundingClientRect()) => {
                 if (!rect) return;
+                const viewportHeight = window.innerHeight;
                 const isAnchorVisible =
                     rect.bottom > 0 &&
-                    rect.top < window.innerHeight &&
+                    rect.top < viewportHeight &&
                     rect.right > 0 &&
                     rect.left < window.innerWidth;
+                const maxHeight = isAutoPosition ? viewportHeight : undefined;
                 const { isAbove, offset } =
                     isAutoPosition && panel
-                        ? getAutoPosition(rect, panel.getBoundingClientRect().height, positionVertical)
+                        ? getAutoPosition(
+                              rect,
+                              panel.getBoundingClientRect().height,
+                              positionVertical,
+                              viewportHeight,
+                          )
                         : { isAbove: isTopPosition, offset: rect.height + positionVertical };
 
                 const prev = lastLayout.current;
@@ -105,6 +118,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                     prev &&
                     isSameFieldRect(prev, rect) &&
                     prev.isAnchorVisible === isAnchorVisible &&
+                    prev.maxHeight === maxHeight &&
                     prev.isAbove === isAbove &&
                     prev.offset === offset
                 ) {
@@ -117,6 +131,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                     width: rect.width,
                     height: rect.height,
                     isAnchorVisible,
+                    maxHeight,
                     isAbove,
                     offset,
                 };
@@ -201,7 +216,11 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                                 role={role}
                                 $isVisible={isOpen}
                                 $isAnchorVisible={layout.isAnchorVisible}
-                                style={layout.isAbove ? { bottom: layout.offset } : { top: layout.offset }}
+                                $isAutoPosition={isAutoPosition}
+                                style={{
+                                    ...(layout.isAbove ? { bottom: layout.offset } : { top: layout.offset }),
+                                    maxHeight: layout.maxHeight,
+                                }}
                                 $positionLeft={positionLeft}
                                 $positionRight={positionRight}
                                 $minWidth={minWidth}

@@ -116,3 +116,21 @@ test('отслеживает сдвиг поля без рендера Dropdown 
         jest.useRealTimers();
     }
 });
+
+test('ограничивает высоту списка по окну и пересчитывает её при изменении окна', () => {
+    const viewportHeight = jest.replaceProperty(window, 'innerHeight', 240);
+    panelHeight = 294;
+    fieldTop = 100;
+    const { panel } = render('Список ролей');
+
+    expect(panel.style.maxHeight).toBe('240px');
+    expect(panel.style.bottom).toBe('-84px');
+    expect(getComputedStyle(panel).overflowY).toBe('auto');
+
+    viewportHeight.replaceValue(180);
+    act(() => {
+        window.dispatchEvent(new Event('resize'));
+    });
+    expect(panel.style.maxHeight).toBe('180px');
+    expect(panel.style.bottom).toBe('-24px');
+});
