@@ -60,6 +60,8 @@ export type TProps = {
     width?: string;
     zIndex?: number;
     onCloseTransitionEnd?: () => void;
+    /** Позволяет закрыть список, когда поле целиком ушло из видимой области. */
+    onAnchorHidden?: () => void;
     isTopPosition?: boolean;
     usePadding?: boolean;
     // ARIA-роль контейнера поповера: задаётся местом использования
@@ -80,6 +82,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
             width = 'auto',
             zIndex,
             onCloseTransitionEnd,
+            onAnchorHidden,
             isTopPosition = false,
             usePadding = false,
             role,
@@ -146,11 +149,17 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
         // может вырасти после загрузки вариантов. Измеряем оба элемента до отрисовки.
         useLayoutEffect(() => {
             if (isOpen || !layout) updateLayout();
+            if (isOpen && (lastLayout.current?.isAnchorInViewport === false || !isFieldIntersecting)) {
+                onAnchorHidden?.();
+            }
         });
 
+        // Если список закрывается из-за прокрутки, продолжаем отслеживать поле,
+        // чтобы его нельзя было снова открыть с клавиатуры, пока оно скрыто.
+        const shouldObserveField = isOpen || !!onAnchorHidden;
         useLayoutEffect(() => {
             const field = anchorRef.current?.parentElement;
-            if (!isOpen || !field || typeof IntersectionObserver === 'undefined') {
+            if (!shouldObserveField || !field || typeof IntersectionObserver === 'undefined') {
                 setIsFieldIntersecting(true);
                 return undefined;
             }
@@ -170,7 +179,7 @@ export const Dropdown = forwardRef<HTMLDivElement, TProps>(
                 observer.disconnect();
                 observer.takeRecords();
             };
-        }, [isOpen]);
+        }, [shouldObserveField]);
 
         useLayoutEffect(() => {
             if (!isOpen) return undefined;

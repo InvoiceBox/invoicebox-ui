@@ -528,6 +528,7 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
                 <Dropdown
                     ref={dropdownRef}
                     isOpen={isOpen}
+                    onAnchorHidden={handleHide}
                     isAutoPosition
                     width={dropdownWidth || '100%'}
                     usePadding={usePadding}
