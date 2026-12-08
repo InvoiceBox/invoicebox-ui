@@ -64,6 +64,36 @@ test('размещает текстовую шапку и варианты в п
     expect(onChange).toHaveBeenCalledWith('admin');
 });
 
+test('сохраняет прокрутку списка при появлении и исчезновении шапки', () => {
+    const options = Array.from({ length: 20 }, (_, value) => ({ label: `Роль ${value}`, value }));
+    const onChange = jest.fn();
+    const render = (header?: string) =>
+        act(() => {
+            root.render(
+                <Select value={null} onChange={onChange} options={options} dropdownHeader={header} />,
+            );
+        });
+    const getScrollbar = () => document.querySelector('[role="listbox"]')?.parentElement;
+
+    render();
+    const input = container.querySelector<HTMLInputElement>('[role="combobox"]');
+    const scrollbar = getScrollbar();
+    if (!input || !scrollbar) throw new Error('Селект не отрисован');
+    act(() => input.click());
+    scrollbar.scrollTop = 160;
+
+    const header = 'Доступные роли';
+    render(header);
+    expect(scrollbar.parentElement?.textContent).toContain(header);
+    expect(getScrollbar()).toBe(scrollbar);
+    expect(scrollbar.scrollTop).toBe(160);
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+
+    render();
+    expect(getScrollbar()).toBe(scrollbar);
+    expect(scrollbar.scrollTop).toBe(160);
+});
+
 test('закрывает список при прокрутке поля за границу и блокирует выбор до возвращения поля', () => {
     const originalObserver = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver');
     const observer = {

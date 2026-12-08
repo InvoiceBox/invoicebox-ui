@@ -416,23 +416,10 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
         }
 
         if (optionGroups.length) {
-            const list = <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>;
-            if (dropdownHeader == null || typeof dropdownHeader === 'boolean') return list;
-
-            // С текстовой шапкой и списком тоже прокручивается вся панель.
-            return (
-                <div>
-                    {dropdownHeader}
-                    {list}
-                </div>
-            );
+            return <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>;
         }
 
-        return (
-            <>
-                {dropdownHeader} {emptyLabel}
-            </>
-        );
+        return emptyLabel;
     };
 
     const handleDrawerContentRender = () => {
@@ -534,6 +521,7 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
                     usePadding={usePadding}
                     positionVertical={useModernStyles ? -1 : undefined}
                 >
+                    {!isLoading && dropdownHeader}
                     {handleDropdownContentRender()}
                 </Dropdown>
             )}
