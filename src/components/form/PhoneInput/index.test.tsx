@@ -4,7 +4,7 @@
 import React, { act, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import userEvent from '@testing-library/user-event';
-import { PhoneInput } from '.';
+import { PhoneInput, TProps } from '.';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -94,5 +94,54 @@ describe('PhoneInput: синхронизация с внешним value (BUG-03
         });
         expect(lastFormValue).toBe(VALID_PHONE);
         expect(digits()).toBe(VALID_PHONE);
+    });
+});
+
+describe('PhoneInput: доступные страны', () => {
+    const russia = { label: 'Россия', value: 'RUS' } as const;
+    const usa = { label: 'США', value: 'USA' } as const;
+    const belarus = { label: 'Беларусь', value: 'BLR' } as const;
+
+    const renderPhone = (props: Partial<TProps>) => {
+        act(() => root.render(<PhoneInput label="Телефон" value="" onChange={jest.fn()} {...props} />));
+    };
+
+    const countryLabel = () =>
+        container.querySelector('[aria-haspopup="listbox"]')?.getAttribute('aria-label');
+
+    test('выбирает первую доступную страну без России и принимает номер с её кодом', async () => {
+        const onChange = jest.fn();
+        renderPhone({ countries: [usa, belarus], onChange });
+
+        expect(countryLabel()).toBe('Код страны: США');
+        expect(input().placeholder).toBe('+1 (XXX) XXX-XXXX');
+
+        const user = userEvent.setup();
+        await act(async () => {
+            await user.type(input(), '12025550123');
+        });
+        expect(digits()).toBe('12025550123');
+        expect(onChange).toHaveBeenLastCalledWith('12025550123');
+    });
+
+    test('проверяет внешний номер по разрешённым странам', () => {
+        const onChange = jest.fn();
+        const countries = [usa];
+        renderPhone({ countries, onChange });
+        renderPhone({ countries, value: VALID_PHONE, onChange });
+
+        expect(countryLabel()).toBe('Код страны: США');
+        expect(onChange).toHaveBeenLastCalledWith('');
+    });
+
+    test('переходит на доступную страну, когда выбранная исчезает', () => {
+        renderPhone({ countries: [usa, russia] });
+        expect(countryLabel()).toBe('Код страны: Россия');
+
+        renderPhone({ countries: [usa] });
+        expect(countryLabel()).toBe('Код страны: США');
+
+        renderPhone({ countries: [usa, russia] });
+        expect(countryLabel()).toBe('Код страны: США');
     });
 });

@@ -416,19 +416,10 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
         }
 
         if (optionGroups.length) {
-            return (
-                <>
-                    {dropdownHeader}
-                    <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>
-                </>
-            );
+            return <Scrollbar maxHeight={scrollbarMaxHeight}>{scrollbarContent}</Scrollbar>;
         }
 
-        return (
-            <>
-                {dropdownHeader} {emptyLabel}
-            </>
-        );
+        return emptyLabel;
     };
 
     const handleDrawerContentRender = () => {
@@ -524,11 +515,13 @@ const SelectInner = <TValue extends string | number>(props: TAllProps<TValue>) =
                 <Dropdown
                     ref={dropdownRef}
                     isOpen={isOpen}
+                    onAnchorHidden={handleHide}
                     isAutoPosition
                     width={dropdownWidth || '100%'}
                     usePadding={usePadding}
                     positionVertical={useModernStyles ? -1 : undefined}
                 >
+                    {!isLoading && dropdownHeader}
                     {handleDropdownContentRender()}
                 </Dropdown>
             )}

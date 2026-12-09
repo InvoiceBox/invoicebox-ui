@@ -33,7 +33,7 @@ export const CodeInput: FC<TProps> = ({
 
     const setValue = (newValue: string, index: number) => {
         const newArr = codeArr.map((codeItem, codeIndex) => (index === codeIndex ? newValue : codeItem));
-        onChange(newArr.join(''));
+        onChange(newArr.join('').slice(0, codeLength));
     };
 
     const changeHandler = (event: ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +77,7 @@ export const CodeInput: FC<TProps> = ({
         const pasteText = event.clipboardData.getData('Text').trim();
 
         if (ONLY_NUMBERS_REGEX.test(pasteText)) {
-            onChange(pasteText);
+            onChange(pasteText.slice(0, codeLength));
         }
     };
 

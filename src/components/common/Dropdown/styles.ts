@@ -35,6 +35,9 @@ const visible = css`
 
 export const Wrapper = styled.div<{
     $isVisible: boolean;
+    $isAnchorVisible: boolean;
+    $isAutoPosition: boolean;
+    $fitScrollbar: boolean;
     $positionLeft: string;
     $positionRight: string;
     $minWidth: string;
@@ -61,7 +64,27 @@ export const Wrapper = styled.div<{
 
     z-index: ${({ $zIndex }) => $zIndex ?? 5};
 
+    ${({ $isAutoPosition }) =>
+        $isAutoPosition &&
+        css`
+            box-sizing: border-box;
+            overflow-y: auto;
+        `};
+
+    ${({ $fitScrollbar }) =>
+        $fitScrollbar &&
+        css`
+            display: flex;
+            flex-direction: column;
+        `};
+
     ${({ $isVisible }) => ($isVisible ? visible : hidden)};
+    ${({ $isAnchorVisible }) =>
+        !$isAnchorVisible &&
+        css`
+            visibility: hidden;
+            pointer-events: none;
+        `};
 
     ${reducedMotion}
 `;

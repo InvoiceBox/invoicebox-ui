@@ -101,6 +101,67 @@ describe('createRealtime', () => {
         expect(signals).toEqual([{ type: 'entity.added', channel: TEST_CHANNEL }]);
     });
 
+    it('отменяет загрузку клиента при остановке из обработчика connecting', async () => {
+        const { fake, realtime } = setup();
+        const statuses: string[] = [];
+        realtime.subscribeStatus((status) => statuses.push(status));
+
+        realtime.start({
+            ...START,
+            onStatus: (status) => {
+                if (status === 'connecting') realtime.stop();
+            },
+        });
+        await flush();
+
+        expect(fake.loads()).toBe(0);
+        expect(fake.clients).toHaveLength(0);
+        expect(realtime.getStatus()).toBe('disabled');
+        expect(statuses).toEqual(['disabled']);
+    });
+
+    it('оставляет только новый клиент при перезапуске из обработчика connecting', async () => {
+        const { fake, realtime } = setup();
+        const nextStart = { ...START, url: 'wss://next.test/realtime' };
+        const statuses: string[] = [];
+        realtime.subscribeStatus((status) => statuses.push(status));
+
+        realtime.start({
+            ...START,
+            onStatus: (status) => {
+                if (status !== 'connecting') return;
+                realtime.stop();
+                realtime.start(nextStart);
+            },
+        });
+        await flush();
+
+        expect(fake.clients).toHaveLength(1);
+        expect(fake.last().url).toBe(nextStart.url);
+        expect(statuses).toEqual(['disabled', 'connecting']);
+        realtime.stop();
+        expect(fake.last().isDisconnected).toBe(true);
+    });
+
+    it('сообщает подписчикам о выключении при повторном stop из обработчика disabled', async () => {
+        const { fake, realtime } = setup();
+        const statuses: string[] = [];
+        realtime.subscribeStatus((status) => statuses.push(status));
+
+        realtime.start({
+            ...START,
+            onStatus: (status) => {
+                if (status === 'disabled') realtime.stop();
+            },
+        });
+        await flush();
+        fake.last().open();
+        realtime.stop();
+
+        expect(fake.last().isDisconnected).toBe(true);
+        expect(statuses).toEqual(['connecting', 'connected', 'disabled']);
+    });
+
     it('исключение обработчика не выходит наружу и не мешает другим обработчикам и следующим сигналам', async () => {
         const { fake, realtime, signals } = setup();
         const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
