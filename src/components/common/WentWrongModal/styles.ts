@@ -14,15 +14,15 @@ export const ModalInner = styled.div<TPaletteProps>`
     }
 `;
 
-export const Header = styled.div<TPaletteProps & { $image: string }>`
+export const Header = styled.div<TPaletteProps & { $image: string; $imageSize?: string }>`
     height: 171px;
     background:
         url(${({ $image }) => $image}) no-repeat center bottom,
         ${({ $palette }) => $palette.headerBg};
-    background-size: 184px;
+    background-size: ${({ $imageSize }) => $imageSize ?? '184px'};
 
     @media ${breakpoints.sm} {
-        background-size: 163px;
+        background-size: ${({ $imageSize }) => $imageSize ?? '163px'};
     }
 `;
 
@@ -45,6 +45,23 @@ export const Description = styled(Typography)<TPaletteProps>`
 
     @media ${breakpoints.sm} {
         margin-bottom: 16px;
+    }
+`;
+
+export const SupportTitle = styled(Typography)<TPaletteProps>`
+    margin-bottom: 8px;
+    color: ${({ $palette }) => $palette.description};
+`;
+
+export const Actions = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    @media ${breakpoints.sm} {
+        flex-direction: column;
+        gap: 12px;
     }
 `;
 

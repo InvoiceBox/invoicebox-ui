@@ -62,6 +62,39 @@ describe('WentWrongModal', () => {
         expect(document.body.textContent).toContain('Ок');
     });
 
+    test('показывает JSX-описание, подпись поддержки и переданные действия', () => {
+        render({
+            description: <strong>Подробности</strong>,
+            supportTitle: 'Поддержка магазина',
+            actions: <button type="button">Вернуться</button>,
+        });
+
+        const dialog = document.querySelector('[role="dialog"]');
+        expect(dialog?.querySelector('strong')?.textContent).toBe('Подробности');
+        expect(dialog?.textContent).toContain('Поддержка магазина');
+        expect(dialog?.querySelector('button')?.textContent).toBe('Вернуться');
+        expect(dialog?.textContent).not.toContain('Закрыть');
+    });
+
+    test('показывает переданные подписи ID и копирует исходное значение', async () => {
+        const writeText = jest.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+        render({
+            requestErrorId: 'req-123',
+            requestIdLabels: { label: 'Request ID:', copied: 'Copied' },
+        });
+
+        const idButton = Array.from(document.querySelectorAll('button')).find(
+            (button) => button.textContent === 'req-123',
+        );
+        await act(async () => {
+            idButton?.click();
+        });
+        expect(document.body.textContent).toContain('Request ID:');
+        expect(document.querySelector('[role="status"]')?.textContent).toBe('Copied');
+        expect(writeText).toHaveBeenCalledWith('req-123');
+    });
+
     test('Escape и кнопка закрытия вызывают onClose', () => {
         const onClose = jest.fn();
         render({ onClose });

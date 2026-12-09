@@ -20,6 +20,14 @@ export type TWentWrongModalContact = {
 /** сколько держим подтверждение «Скопировано» после копирования ID */
 const COPIED_FEEDBACK_MS = 2000;
 
+const DEFAULT_REQUEST_ID_LABELS = {
+    label: 'ID запроса:',
+    copyButton: 'Скопировать ID запроса',
+    copyHint: 'Нажмите, чтобы скопировать',
+    copied: 'Скопировано',
+    copyError: 'Не удалось скопировать',
+};
+
 const SUPPORT_PHONE_LABEL = '8 (800) 100-76-20';
 const SUPPORT_PHONE = '+78001007620';
 const SUPPORT_MAIL = 'c-support@invoicebox.ru';
@@ -33,13 +41,18 @@ export type TProps = {
     isOpen: boolean;
     onClose: () => void;
     title: string;
-    description: string;
+    description: ReactNode;
     /** ID запроса для обращения в поддержку; показывается с возможностью скопировать */
     requestErrorId?: string;
+    requestIdLabels?: Partial<typeof DEFAULT_REQUEST_ID_LABELS>;
     /** контакты поддержки; по умолчанию — телефон и почта Инвойсбокс */
     contacts?: TWentWrongModalContact[];
+    supportTitle?: ReactNode;
     /** картинка в шапке; по умолчанию — растерянный енот */
     headerImage?: string;
+    headerImageSize?: string;
+    /** Действия внизу окна. Без них показывается стандартная кнопка закрытия. */
+    actions?: ReactNode;
     closeButtonText?: string;
     palette?: Partial<TWentWrongModalPalette>;
 };
@@ -50,13 +63,18 @@ export const WentWrongModal: FC<TProps> = ({
     title,
     description,
     requestErrorId,
+    requestIdLabels,
     contacts = WENT_WRONG_MODAL_DEFAULT_CONTACTS,
+    supportTitle,
     headerImage = racoonImage,
+    headerImageSize,
+    actions,
     closeButtonText = 'Закрыть',
     palette,
 }) => {
     const mergedPalette = useComponentPalette<TWentWrongModalPalette>('wentWrongModal', palette);
     const isMobile = useMobile();
+    const labels = { ...DEFAULT_REQUEST_ID_LABELS, ...requestIdLabels };
     const [isCopied, setIsCopied] = useState(false);
     const copiedTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
@@ -77,7 +95,7 @@ export const WentWrongModal: FC<TProps> = ({
             clearTimeout(copiedTimerRef.current);
             copiedTimerRef.current = setTimeout(() => setIsCopied(false), COPIED_FEEDBACK_MS);
         } catch {
-            toast.error('Не удалось скопировать');
+            toast.error(labels.copyError);
         }
     };
 
@@ -94,12 +112,17 @@ export const WentWrongModal: FC<TProps> = ({
     return (
         <AdaptiveModalDrawer onClose={onClose} isOpen={isOpen} drawerProps={{ isPadding: false }}>
             <S.ModalInner $palette={mergedPalette}>
-                <S.Header $palette={mergedPalette} $image={headerImage} />
+                <S.Header $palette={mergedPalette} $image={headerImage} $imageSize={headerImageSize} />
                 <S.Content>
                     <S.Title variant="headline3">{title}</S.Title>
                     <S.Description variant="bodyMRegular" $palette={mergedPalette}>
                         {description}
                     </S.Description>
+                    {contacts.length > 0 && supportTitle && (
+                        <S.SupportTitle variant="bodyMRegular" $palette={mergedPalette}>
+                            {supportTitle}
+                        </S.SupportTitle>
+                    )}
                     {contacts.length > 0 && (
                         <S.Contacts $marginBottom={requestErrorId ? '0' : '24px'}>
                             {contacts.map((contact) => (
@@ -115,13 +138,14 @@ export const WentWrongModal: FC<TProps> = ({
                     {requestErrorId && (
                         <S.RequestIdWrapper $palette={mergedPalette}>
                             <Typography variant="bodyMRegular" element="span">
-                                ID запроса:
+                                {labels.label}
                             </Typography>
                             {isMobile ? (
                                 <>
                                     <S.RequestIdValue
                                         variant="bodyMRegular"
                                         element="span"
+                                        dir="ltr"
                                         $palette={mergedPalette}
                                     >
                                         {requestErrorId}
@@ -129,7 +153,7 @@ export const WentWrongModal: FC<TProps> = ({
                                     <S.ButtonCopyCode
                                         type="button"
                                         onClick={handleCopy}
-                                        aria-label="Скопировать ID запроса"
+                                        aria-label={labels.copyButton}
                                         $palette={mergedPalette}
                                     >
                                         <CopyIcon />
@@ -140,7 +164,7 @@ export const WentWrongModal: FC<TProps> = ({
                                     overlay={
                                         <S.CopyText>
                                             <Typography variant="captionRegular">
-                                                {isCopied ? 'Скопировано' : 'Нажмите, чтобы скопировать'}
+                                                {isCopied ? labels.copied : labels.copyHint}
                                             </Typography>
                                         </S.CopyText>
                                     }
@@ -150,6 +174,7 @@ export const WentWrongModal: FC<TProps> = ({
                                         variant="bodyMRegular"
                                         element="button"
                                         type="button"
+                                        dir="ltr"
                                         onClick={handleCopy}
                                         onMouseLeave={resetCopied}
                                         onBlur={resetCopied}
@@ -164,20 +189,24 @@ export const WentWrongModal: FC<TProps> = ({
                             <S.CopiedStatus role="status" $isVisuallyHidden={!isMobile}>
                                 {isCopied && (
                                     <Typography variant="bodyMRegular" element="span">
-                                        Скопировано
+                                        {labels.copied}
                                     </Typography>
                                 )}
                             </S.CopiedStatus>
                         </S.RequestIdWrapper>
                     )}
-                    <SecondaryButton
-                        onClick={onClose}
-                        borderRadius="50px"
-                        padding={isMobile ? '16px 40px' : '8px 16px'}
-                        fullWidth={isMobile}
-                    >
-                        {closeButtonText}
-                    </SecondaryButton>
+                    {actions ? (
+                        <S.Actions>{actions}</S.Actions>
+                    ) : (
+                        <SecondaryButton
+                            onClick={onClose}
+                            borderRadius="50px"
+                            padding={isMobile ? '16px 40px' : '8px 16px'}
+                            fullWidth={isMobile}
+                        >
+                            {closeButtonText}
+                        </SecondaryButton>
+                    )}
                 </S.Content>
             </S.ModalInner>
         </AdaptiveModalDrawer>
