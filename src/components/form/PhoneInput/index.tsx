@@ -87,6 +87,9 @@ export const PhoneInput: FC<TProps> = ({
         () => phoneInputLogic.getCountriesPhoneRulesBySelectOptions(countrySelectOptions),
         [countrySelectOptions, phoneInputLogic],
     );
+    const defaultCountry = currentCountriesPhoneRules[RUS_COUNTRY_CODE]
+        ? RUS_COUNTRY_CODE
+        : (countrySelectOptions?.[0]?.value ?? RUS_COUNTRY_CODE);
 
     const {
         inFocus,
@@ -98,7 +101,12 @@ export const PhoneInput: FC<TProps> = ({
     const [isFirstBlur, setIsFirstBlur] = useState(true);
 
     const [inputValue, setInputValue] = useState(value);
-    const [country, setCountry] = useState(RUS_COUNTRY_CODE);
+    const [selectedCountry, setCountry] = useState<string>(defaultCountry);
+    const country = currentCountriesPhoneRules[selectedCountry] ? selectedCountry : defaultCountry;
+
+    if (country !== selectedCountry) {
+        setCountry(country);
+    }
 
     // Последнее значение, отданное в onChange: по нему отличаем эхо своего ввода от reset/setValue снаружи
     const lastEmittedValueRef = useRef(value);
@@ -160,6 +168,7 @@ export const PhoneInput: FC<TProps> = ({
         phoneInputLogic,
         value,
         currentCountriesPhoneRules,
+        defaultCountry,
         lastEmittedValueRef,
         handleExternalValid,
         handleExternalUnValid,

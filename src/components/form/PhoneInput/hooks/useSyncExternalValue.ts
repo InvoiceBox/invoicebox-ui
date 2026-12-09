@@ -1,5 +1,5 @@
 import { MutableRefObject, useEffect, useRef } from 'react';
-import { RUS_COUNTRY_CODE, TCountryRule } from '../types';
+import { TCountryRule } from '../types';
 import { PhoneInputLogic } from '../phoneInputLogic';
 
 /**
@@ -14,6 +14,7 @@ export const useSyncExternalValue = (
     phoneInputLogic: PhoneInputLogic,
     value: string,
     currentCountriesPhoneRules: { [p: string]: TCountryRule },
+    defaultCountry: string,
     lastEmittedValueRef: MutableRefObject<string>,
     onValid: (currentInputValue: string, countryCode: string) => void,
     onUnValid: (currentInputValue: string, countryCode: string) => void,
@@ -38,10 +39,10 @@ export const useSyncExternalValue = (
         const currentCountry = Object.entries(currentCountriesPhoneRules).find((item) =>
             phoneInputLogic.getIsHaveStartSequenceInString(notFormattedValue, item[1].startSubsequence),
         );
-        const countryCode = currentCountry ? currentCountry[0] : RUS_COUNTRY_CODE;
+        const countryCode = currentCountry?.[0] ?? defaultCountry;
         const isValidInputValue = phoneInputLogic.getIsValidPhoneInputByCountry(
             notFormattedValue,
-            currentCountry ? currentCountry[1] : phoneInputLogic.getRusCountry(),
+            currentCountriesPhoneRules[countryCode],
         );
 
         if (isValidInputValue) {
@@ -50,7 +51,7 @@ export const useSyncExternalValue = (
             onUnValid(notFormattedValue, countryCode);
         }
 
-        // Реагируем только на смену значения: правила и колбэки на результат не влияют
+        // Обновление списка стран само по себе не сбрасывает текущий ввод.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [value]);
 };
