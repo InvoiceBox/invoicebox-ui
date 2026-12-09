@@ -64,10 +64,7 @@ export const CountrySelect: FC<TProps> = ({
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState('');
 
-    const selectedOption = useMemo(
-        () => options.find((option) => option.value === value) as TOption,
-        [options, value],
-    );
+    const selectedOption = useMemo(() => options.find((option) => option.value === value), [options, value]);
 
     const handleClear = useCallback(() => {
         setSearch('');
@@ -84,10 +81,11 @@ export const CountrySelect: FC<TProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useOutsideClick(handleDropdownClose, [dropdownRef]);
 
-    const sortedOptions = useMemo(
-        () => [selectedOption, ...options.filter((option) => option !== selectedOption)],
-        [selectedOption, options],
-    );
+    const sortedOptions = useMemo(() => {
+        if (!selectedOption) return options;
+
+        return [selectedOption, ...options.filter((option) => option !== selectedOption)];
+    }, [selectedOption, options]);
 
     const filtredOptions = useMemo(
         () => sortedOptions.filter((option) => logic.isSearchMatchOption(search, option.label)),

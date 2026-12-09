@@ -78,4 +78,16 @@ describe('CountrySelect: доступное имя и состояние кно�
         );
         expect(button).toContain('aria-label="Country code: Russia"');
     });
+
+    test.each([
+        { value: 'RUS', options: [] },
+        { value: 'RUS', options: [options[1]] },
+    ])('показывает кнопку без выбранной страны при options=$options', (props) => {
+        const button = renderButton(
+            renderToStaticMarkup(<CountrySelect onChange={noop} selectedLabel="" {...props} />),
+        );
+
+        expect(button).toContain('aria-label="Код страны"');
+        expect(button).toContain('aria-expanded="false"');
+    });
 });
