@@ -1,15 +1,20 @@
-export { PaletteProvider, defaultAbstractPalette } from './palette';
+export { PaletteProvider, defaultAbstractPalette, rtkAbstractPalette, brandAbstractPalette } from './palette';
 export type { TAbstractPalette } from './palette';
 export {
     colorPrimitives,
     colorAlias,
+    brandAlias,
     lightPalette,
+    rtkLightPalette,
     darkPalette,
+    rtkDarkPalette,
+    brandPalette,
     ThemeModeProvider,
     useThemeMode,
     getThemeModeInitScript,
     ThemeSwitcher,
 } from './theme';
+export type { TBrand, TBrandAlias } from './theme';
 export type { TColorPalette, TThemeMode, TThemeSwitcherLabels } from './theme';
 
 // common

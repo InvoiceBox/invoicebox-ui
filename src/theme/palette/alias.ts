@@ -4,13 +4,38 @@ import primitives from './primitives';
  * Алиасы — зеркало коллекции «Alies» из Figma (IUI Web).
  * Семантические роли, ссылающиеся на примитивы. Изменение роли (например,
  * primary с жёлтого на другой цвет) делается здесь и применяется везде автоматически.
+ *
+ * Акцентных ролей две:
+ * - `primary` — действие: кнопки, ссылки действия;
+ * - `accent` — выбор и состояние: текущий шаг, чекбоксы, переключатели, рамка выбранного.
+ * У Инвойсбокса обе жёлтые; у партнёрских брендов расходятся (см. `rtkAlias`).
+ * `on` — цвет текста и иконок на заливке роли.
  */
-export default {
-    primary: {
-        550: primitives.yellow[550],
-        600: primitives.yellow[600],
-        default: primitives.yellow.default,
-    },
+
+/** Бренд РТК: оранжевый — действия, фиолетовый — выбор. В Figma заданы не переменными, а заливками макета */
+const rtkPrimary = {
+    default: '#FF4F12',
+    // ступени темнее на 8% и 16% — в макетах hover/pressed не заданы
+    550: '#E8440D',
+    600: '#D13D0B',
+    on: primitives.foundation.white,
+};
+
+const rtkAccent = {
+    default: '#7700FF',
+    550: '#6A00E5',
+    600: '#5D00CC',
+    on: primitives.foundation.white,
+};
+
+const yellowPrimary = {
+    550: primitives.yellow[550],
+    600: primitives.yellow[600],
+    default: primitives.yellow.default,
+    on: primitives.grey.default,
+};
+
+const sharedRoles = {
     success: {
         10: primitives.green[10],
         15: primitives.green[15],
@@ -84,4 +109,32 @@ export default {
         default: primitives.purple.default,
         transparentLight: primitives.purple.transparentLight,
     },
+};
+
+export const invoiceboxAlias = {
+    primary: yellowPrimary,
+    accent: yellowPrimary,
+    ...sharedRoles,
+};
+
+export const rtkAlias = {
+    primary: rtkPrimary,
+    accent: rtkAccent,
+    ...sharedRoles,
+};
+
+export const brandAlias = {
+    invoicebox: invoiceboxAlias,
+    rtk: rtkAlias,
 } as const;
+
+export type TBrand = keyof typeof brandAlias;
+
+/** Форма роли одинакова у всех брендов: `default`, `550`, `600`, `on` */
+export type TBrandRole = { default: string; 550: string; 600: string; on: string };
+export type TBrandAlias = Omit<typeof invoiceboxAlias, 'primary' | 'accent'> & {
+    primary: TBrandRole;
+    accent: TBrandRole;
+};
+
+export default invoiceboxAlias;

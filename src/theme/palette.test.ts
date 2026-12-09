@@ -1,5 +1,5 @@
-import darkPalette from './palette/dark';
-import lightPalette from './palette/mapped';
+import darkPalette, { rtkDarkPalette } from './palette/dark';
+import lightPalette, { rtkLightPalette } from './palette/mapped';
 import { TColorPalette } from './types';
 
 type TRgb = [number, number, number];
@@ -40,6 +40,8 @@ const contrast = (a: string, b: string) => {
 const themes: [string, TColorPalette][] = [
     ['светлая', lightPalette],
     ['тёмная', darkPalette],
+    ['РТК, светлая', rtkLightPalette],
+    ['РТК, тёмная', rtkDarkPalette],
 ];
 
 describe.each(themes)('%s тема', (_, p) => {

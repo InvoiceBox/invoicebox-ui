@@ -1,9 +1,11 @@
-import alias from './alias';
+import { brandAlias, TBrandAlias } from './alias';
 
 /**
  * Mapped-токены — зеркало коллекции «Mapped» из Figma (IUI Web).
  * Токены назначения (текст, иконки, поверхности, бордеры) — именно их использовать в компонентах:
  * theme.palette.text.secondary и т.д.
+ *
+ * Палитра собирается от алиасов бренда: `primary` красит действия, `accent` — выбор и состояние.
  *
  * - Текст проходит WCAG AA на белом и на фоне страницы #F6F6FA: secondary, tertiary, link
  *   затемнены, warning/success/error и текст бейджей — ступень 700.
@@ -11,7 +13,7 @@ import alias from './alias';
  * - text.onAccent, surface.accentMarker/code/codeHeader/headerGlass/overlay, badge, codePanel, syntax,
  *   method — токены для страниц документации: статьи, блоки кода, справочник API. В Figma их нет.
  */
-const mapped = {
+export const createMapped = (alias: TBrandAlias) => ({
     text: {
         default: alias.neutral.default,
         // 6.86:1 на белом, 6.36:1 на #F6F6FA (neutral[900] давал 4.5:1 только на белом)
@@ -26,8 +28,9 @@ const mapped = {
         linkHover: alias.info[800],
         defaultInversed: alias.neutral.white,
         disabled: alias.neutral[500],
-        /* Текст на фирменной жёлтой заливке — тёмный в обеих темах */
-        onAccent: alias.neutral.default,
+        /* Текст на заливке акцента и на заливке кнопки действия — задаёт бренд */
+        onAccent: alias.accent.on,
+        onPrimary: alias.primary.on,
     },
     icons: {
         primary: alias.primary.default,
@@ -46,9 +49,9 @@ const mapped = {
         bgPage: alias.neutral[10],
         form: alias.neutral.white,
         formsSecondary: alias.neutral[100],
-        accent: alias.primary.default,
-        /* Жёлтый маркер под текстом: на светлой странице это фирменный жёлтый, в тёмной теме приглушён */
-        accentMarker: alias.primary.default,
+        accent: alias.accent.default,
+        /* Маркер под текстом — цвет выбора; на светлой странице яркий, в тёмной теме приглушён */
+        accentMarker: alias.accent.default,
         default: alias.neutral[200],
         input: alias.neutral[100],
         textArea: alias.neutral[100],
@@ -95,7 +98,7 @@ const mapped = {
         default: alias.neutral[500],
         hover: alias.neutral[700],
         disabled: alias.neutral[300],
-        active: alias.primary.default,
+        active: alias.accent.default,
         success: alias.success[20],
         warning: alias.warning[20],
         error: alias.error[20],
@@ -159,7 +162,7 @@ const mapped = {
         delete: { bg: alias.error.transparentLight, text: alias.error.default },
         patch: { bg: alias.individual.transparentLight, text: alias.individual.default },
     },
-};
+});
 
 /**
  * Литеральные типы цветов ('#353F47') мешают второй теме: тёмная палитра с теми же ключами
@@ -167,6 +170,9 @@ const mapped = {
  */
 type TWiden<T> = T extends string ? string : { [K in keyof T]: TWiden<T[K]> };
 
-export type TColorPalette = TWiden<typeof mapped>;
+export type TColorPalette = TWiden<ReturnType<typeof createMapped>>;
 
-export default mapped as TColorPalette;
+export const lightPalette = createMapped(brandAlias.invoicebox) as TColorPalette;
+export const rtkLightPalette = createMapped(brandAlias.rtk) as TColorPalette;
+
+export default lightPalette;
