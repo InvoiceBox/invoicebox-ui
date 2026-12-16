@@ -93,6 +93,10 @@ export const LibCalendar = styled(CalendarFromLibrary)<{
         color: ${({ $month }) => $month};
     }
 
+    .react-calendar__navigation__label:not(:disabled) {
+        cursor: pointer;
+    }
+
     /* weekdays */
 
     .react-calendar__month-view__weekdays__weekday {

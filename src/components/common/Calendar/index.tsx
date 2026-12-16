@@ -1,4 +1,4 @@
-import React, { FC, useCallback } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import { useComponentPalette } from '../../../palette';
 import { TCalendarPalette } from './palette';
 import { LibCalendar } from './styles';
@@ -24,7 +24,7 @@ export type TProps = TGeneralProps &
           }
     );
 
-export const Calendar: FC<TProps> = ({
+const CalendarBase: FC<TProps & { showYearNavigation?: boolean }> = ({
     onChange,
     value,
     minDate,
@@ -32,8 +32,11 @@ export const Calendar: FC<TProps> = ({
     selectRange,
     onActiveStartDateChange,
     isLargeMobileSize = false,
+    showYearNavigation = false,
 }) => {
     const palette = useComponentPalette<TCalendarPalette>('calendar');
+
+    const [view, setView] = useState<'month' | 'year' | 'decade' | 'century'>('month');
 
     const handleChange = useCallback(
         (newValue: unknown) => {
@@ -52,7 +55,14 @@ export const Calendar: FC<TProps> = ({
             minDate={minDate}
             maxDate={maxDate}
             showNeighboringMonth={false}
-            minDetail="month"
+            minDetail={showYearNavigation ? 'decade' : 'month'}
+            view={showYearNavigation ? view : undefined}
+            navigationAriaLabel={showYearNavigation && view !== 'decade' ? 'Выбрать год' : undefined}
+            onViewChange={
+                showYearNavigation
+                    ? ({ action, view: nextView }) => setView(action === 'drillUp' ? 'decade' : nextView)
+                    : undefined
+            }
             next2Label={null}
             prev2Label={null}
             onChange={handleChange}
@@ -71,3 +81,7 @@ export const Calendar: FC<TProps> = ({
         />
     );
 };
+
+export const Calendar: FC<TProps> = CalendarBase;
+
+export const DateInputCalendar: FC<TProps> = (props) => <CalendarBase {...props} showYearNavigation />;

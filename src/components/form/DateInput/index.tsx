@@ -6,7 +6,7 @@ import { useInputFocus } from '../../../hooks/useInputFocus';
 import { InputLabel, TProps as TInputLabelProps } from '../InputLabel';
 import { PureInput, TProps as TPureInputProps } from '../PureInput';
 import { Dropdown } from '../../common/Dropdown';
-import { Calendar, TProps as TCalendarProps } from '../../common/Calendar';
+import { DateInputCalendar, TProps as TCalendarProps } from '../../common/Calendar';
 import { CalendarIcon } from './components/CalendarIcon';
 import { useComponentPalette } from '../../../palette';
 import { TDateInputPalette } from './palette';
@@ -28,8 +28,6 @@ export type TProps = {
 } & Pick<TPureInputProps, 'hasError' | 'name' | 'onBlur' | 'onFocus' | 'id' | 'inputMode'> &
     Pick<TInputLabelProps, 'label'> &
     Pick<TCalendarProps, 'maxDate' | 'minDate'> & { size?: TSizes };
-
-const resetValue = null;
 
 export const DateInput: FC<TProps> = ({
     onChange,
@@ -62,8 +60,13 @@ export const DateInput: FC<TProps> = ({
 
     const [isOpen, setOpenFlag] = useState(false);
 
-    const handleTrigger = useCallback(() => setOpenFlag((flag) => !flag), []);
+    const [calendarSession, setCalendarSession] = useState(0);
+    const handleOpen = useCallback(() => {
+        setCalendarSession((session) => session + 1);
+        setOpenFlag(true);
+    }, []);
     const handleClose = useCallback(() => setOpenFlag(false), []);
+    const handleTrigger = isOpen ? handleClose : handleOpen;
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const elRef = useOutsideClick(handleClose, [dropdownRef]);
@@ -82,7 +85,15 @@ export const DateInput: FC<TProps> = ({
         [focusHandler, handleClose],
     );
 
-    const [stringValue, setStringValue] = useState(logic.valueToString(value));
+    const formattedValue = logic.valueToString(value);
+    const [stringValue, setStringValue] = useState(formattedValue);
+    const getDraftDate = useCallback(() => {
+        const date = logic.stringToDate(stringValue);
+        return logic.isValid(date) && logic.isBetweenMinAndMax(date, minDate, maxDate) ? date : null;
+    }, [stringValue, minDate, maxDate]);
+    const isDraftComplete = /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(stringValue.trim());
+    const calendarValue = (isOpen && isDraftComplete ? getDraftDate() : null) ?? value;
+    const calendarKey = [calendarSession, calendarValue?.getTime()].join(':');
 
     const { inputLabel, paddingAndVariantOptions, modernPlaceholder, fieldSize } = useInputStyles({
         isHaveValue: !!stringValue,
@@ -97,11 +108,8 @@ export const DateInput: FC<TProps> = ({
     });
 
     useEffect(() => {
-        if (stringValue && value === resetValue) {
-            setStringValue('');
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value]);
+        setStringValue(formattedValue);
+    }, [formattedValue]);
 
     const handleStringValueChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
         setStringValue(event.target.value);
@@ -111,9 +119,9 @@ export const DateInput: FC<TProps> = ({
         (event: FocusEvent<HTMLInputElement>) => {
             blurHandler(event);
 
-            const newValue = logic.stringToDate(stringValue);
+            const newValue = getDraftDate();
 
-            if (!logic.isValid(newValue) || !logic.isBetweenMinAndMax(newValue, minDate, maxDate)) {
+            if (!newValue) {
                 setStringValue(logic.valueToString(value));
                 return;
             }
@@ -121,7 +129,7 @@ export const DateInput: FC<TProps> = ({
             setStringValue(logic.valueToString(newValue));
             onChange(newValue);
         },
-        [blurHandler, stringValue, minDate, maxDate, onChange, value],
+        [blurHandler, getDraftDate, onChange, value],
     );
 
     const handleCalendarChange = useCallback(
@@ -148,7 +156,7 @@ export const DateInput: FC<TProps> = ({
                     <PureInput
                         id={inputId}
                         aria-label={label && !inputLabel ? label : undefined}
-                        onClick={handleTrigger}
+                        onClick={handleOpen}
                         ref={inputRef}
                         hasError={hasError}
                         inFocus={inFocus}
@@ -172,7 +180,8 @@ export const DateInput: FC<TProps> = ({
                 <MobileDrawerDateCalendar
                     isOpen={isOpen}
                     onClose={handleClose}
-                    value={value}
+                    calendarKey={calendarKey}
+                    value={calendarValue}
                     onChange={handleCalendarChange}
                     minDate={minDate}
                     maxDate={maxDate}
@@ -180,8 +189,9 @@ export const DateInput: FC<TProps> = ({
             ) : (
                 <Dropdown ref={dropdownRef} isOpen={isOpen} isAutoPosition role="dialog" {...dropdownProps}>
                     <S.CalendarWrapper>
-                        <Calendar
-                            value={value}
+                        <DateInputCalendar
+                            key={calendarKey}
+                            value={calendarValue}
                             onChange={handleCalendarChange}
                             minDate={minDate}
                             maxDate={maxDate}
