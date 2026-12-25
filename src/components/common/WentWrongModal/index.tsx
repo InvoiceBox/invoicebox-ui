@@ -64,7 +64,7 @@ export const WentWrongModal: FC<TProps> = ({
     description,
     requestErrorId,
     requestIdLabels,
-    contacts = WENT_WRONG_MODAL_DEFAULT_CONTACTS,
+    contacts: customContacts,
     supportTitle,
     headerImage = racoonImage,
     headerImageSize,
@@ -72,6 +72,8 @@ export const WentWrongModal: FC<TProps> = ({
     closeButtonText = 'Закрыть',
     palette,
 }) => {
+    // Storybook 8 не может вывести значение пропа по умолчанию из массива с JSX-иконками.
+    const contacts = customContacts ?? WENT_WRONG_MODAL_DEFAULT_CONTACTS;
     const mergedPalette = useComponentPalette<TWentWrongModalPalette>('wentWrongModal', palette);
     const isMobile = useMobile();
     const labels = { ...DEFAULT_REQUEST_ID_LABELS, ...requestIdLabels };
