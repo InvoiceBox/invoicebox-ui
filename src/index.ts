@@ -23,6 +23,8 @@ export { Typography } from './components/common/Typography';
 export { Tooltip } from './components/common/Tooltip';
 export type { TProps as TTooltipProps } from './components/common/Tooltip';
 export { InvoiceboxSpinner } from './components/common/InvoiceboxSpinner';
+export { LogoLoader } from './components/common/LogoLoader';
+export type { TProps as TLogoLoaderProps, TLogoLoaderState } from './components/common/LogoLoader';
 export { SecondaryButton } from './components/common/SecondaryButton';
 export { Arrow } from './components/common/Arrow';
 export { Chip } from './components/common/Chip';
