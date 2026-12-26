@@ -1,0 +1,1 @@
+import{r as s}from"./index-BioFo8Zg.js";const u=(t=!1)=>{const[a,e]=s.useState(t),o=s.useCallback(()=>e(!0),[]),l=s.useCallback(()=>e(!1),[]),c=s.useCallback(()=>e(n=>!n),[]);return[a,o,l,c]};export{u};

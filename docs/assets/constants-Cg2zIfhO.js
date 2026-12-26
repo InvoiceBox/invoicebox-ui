@@ -1,0 +1,1 @@
+import{b as a}from"./alias-CFCl6DXc.js";const e={primary:"#353F47",secondary:"#FAD247",base:"#FFFFFF",error:"#EB5757",neutralLight:"#F9F9F9",neutralUsual:"#f1f2f6",neutralHeavy:"#ececf0",neutralMassive:"#dee0e7",neutralFoggy:"#ccc",neutralBrutal:"#999"};({...e,secondary:a.rtk.accent.default});export{e as d};

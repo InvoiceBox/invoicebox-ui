@@ -1,0 +1,3 @@
+import{R as a}from"./index-CeaqXQde.js";import{a as s}from"./index-44zVqsza.js";import"./jsx-runtime-Cf8x2fCZ.js";import"./index-yBjzXJbu.js";import"./index-CrZ1ZVml.js";import"./styled-components.browser.esm-Bej0aRk6.js";import"./index-BioFo8Zg.js";import"./useComponentPalette-Cjn5AXdO.js";import"./constants-Cg2zIfhO.js";import"./alias-CFCl6DXc.js";import"./v4-C6aID195.js";const k={title:"form/ResetButton",component:a,tags:["autodocs"],argTypes:{onClick:s("onClick")}},t={args:{}};var o,r,e;t.parameters={...t.parameters,docs:{...(o=t.parameters)==null?void 0:o.docs,source:{originalSource:`{
+  args: {}
+}`,...(e=(r=t.parameters)==null?void 0:r.docs)==null?void 0:e.source}}};const x=["Default"];export{t as Default,x as __namedExportsOrder,k as default};

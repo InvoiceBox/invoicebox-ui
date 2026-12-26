@@ -1,0 +1,1 @@
+import{r as o}from"./index-BioFo8Zg.js";const f=({initialFocusFlag:a=!1,onFocus:e,onBlur:t}={})=>{const[n,u]=o.useState(a);return{inFocus:n,handleFocus:s=>{u(!0),e&&e(s)},handleBlur:s=>{u(!1),t&&t(s)}}};export{f as u};
