@@ -1,0 +1,7 @@
+import{j as i}from"./jsx-runtime-Cf8x2fCZ.js";import{r as u}from"./index-BioFo8Zg.js";import{C as c}from"./index-BlHLJe68.js";import"./index-yBjzXJbu.js";import"./index-DNzha7dt.js";import"./styled-components.browser.esm-Bej0aRk6.js";import"./index-CbE3Tmn1.js";import"./index-53DfKgwZ.js";import"./reducedMotion-d68R7A6t.js";import"./useComponentPalette-Cjn5AXdO.js";import"./constants-Cg2zIfhO.js";import"./alias-CFCl6DXc.js";import"./index-BYldf_Bj.js";import"./styles-CD2TDyID.js";import"./useInputStyles-OWZiQS2t.js";import"./getLabelText-Cr0zvsX0.js";const o=({onChange:e,...t})=>{const n=m=>{e(m)};return i.jsx(c,{onValueChange:n,...t})};o.__docgenInfo={description:"",methods:[],displayName:"CurrencyInputString",props:{onChange:{required:!0,tsType:{name:"signature",type:"function",raw:"(value?: string) => void",signature:{arguments:[{type:{name:"string"},name:"value"}],return:{name:"void"}}},description:""}}};const z={title:"form/CurrencyInputString",component:o,tags:["autodocs"]},l=e=>{const[t,n]=u.useState("22,33");return i.jsx(o,{...e,value:t,onChange:n})},r={args:{label:"Label",size:"L"},render:l};var a,s,p;r.parameters={...r.parameters,docs:{...(a=r.parameters)==null?void 0:a.docs,source:{originalSource:`{
+  args: {
+    label: 'Label',
+    size: 'L'
+  },
+  render: Component
+}`,...(p=(s=r.parameters)==null?void 0:s.docs)==null?void 0:p.source}}};const D=["Default"];export{r as Default,D as __namedExportsOrder,z as default};

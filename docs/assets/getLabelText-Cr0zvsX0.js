@@ -1,0 +1,1 @@
+import{r as i}from"./index-BioFo8Zg.js";const s=r=>t(r).trim()||void 0,t=r=>typeof r=="string"||typeof r=="number"?String(r):Array.isArray(r)?r.map(t).join(""):i.isValidElement(r)?t(r.props.children):"";export{s as g};
