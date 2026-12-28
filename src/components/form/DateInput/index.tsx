@@ -14,6 +14,7 @@ import { TSizes } from '../constants';
 import { TDropdownProps, useMobile } from '../../../index';
 import { MobileDrawerDateCalendar } from './components/MobileDrawerDateCalendar';
 import { useInputStyles } from '../_hooks/useInputStyles';
+import { getLabelText } from '../../../utils/getLabelText';
 
 export type TProps = {
     value: Date | null;
@@ -155,7 +156,7 @@ export const DateInput: FC<TProps> = ({
                     {modernPlaceholder}
                     <PureInput
                         id={inputId}
-                        aria-label={label && !inputLabel ? label : undefined}
+                        aria-label={inputLabel ? undefined : getLabelText(label)}
                         onClick={handleOpen}
                         ref={inputRef}
                         hasError={hasError}

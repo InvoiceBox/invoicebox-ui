@@ -10,6 +10,7 @@ import { useIncrement } from './hooks/useIncrement';
 import { useIncrementDisabledFlags } from './hooks/useIncrementDisabledFlags';
 import { TSizes } from '../constants';
 import { useInputStyles } from '../_hooks/useInputStyles';
+import { getLabelText } from '../../../utils/getLabelText';
 
 export type TProps = {
     value: number | null;
@@ -119,7 +120,7 @@ export const PositiveIntegerInput: FC<TProps> = ({
                 {modernPlaceholder}
                 <PureInput
                     id={inputId}
-                    aria-label={label && !inputLabel ? label : undefined}
+                    aria-label={inputLabel ? undefined : getLabelText(label)}
                     name={name}
                     hasError={hasError}
                     inFocus={inFocus}

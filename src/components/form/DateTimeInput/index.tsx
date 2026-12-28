@@ -17,6 +17,7 @@ import { useTimePickerHeight } from './hooks/useTimePickerHeight';
 import { useStringValue } from './hooks/useStringValue';
 import { MobileDrawerDateTimeCalendar } from './components/MobileDrawerDateTimeCalendar';
 import { useInputStyles } from '../_hooks/useInputStyles';
+import { getLabelText } from '../../../utils/getLabelText';
 
 export type TProps = {
     value: Date | null;
@@ -208,7 +209,7 @@ export const DateTimeInput: FC<TProps> = ({
                     {modernPlaceholder}
                     <PureInput
                         id={inputId}
-                        aria-label={label && !inputLabel ? label : undefined}
+                        aria-label={inputLabel ? undefined : getLabelText(label)}
                         onClick={handleTrigger}
                         ref={inputRef}
                         hasError={hasError}

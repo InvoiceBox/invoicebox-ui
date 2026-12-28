@@ -6,6 +6,7 @@ import { useInputFocus } from '../../../hooks/useInputFocus';
 import { TSizes } from '../constants';
 import { useInputStyles } from '../_hooks/useInputStyles';
 import { useElementWidth } from '../_hooks/useElementWidth';
+import { getLabelText } from '../../../utils/getLabelText';
 
 const CHILDREN_RIGHT_OFFSET = 12;
 const CHILDREN_GAP = 8;
@@ -113,7 +114,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TProps>(
                     {modernPlaceholder}
                     <PureInput
                         id={inputId}
-                        aria-label={label && !inputLabel ? label : undefined}
+                        aria-label={inputLabel ? undefined : getLabelText(label)}
                         ref={ref}
                         name={name}
                         disabled={disabled}

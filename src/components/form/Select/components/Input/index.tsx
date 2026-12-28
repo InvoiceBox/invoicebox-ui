@@ -6,6 +6,7 @@ import { Arrow, TProps as TArrowProps } from '../../../../common/Arrow';
 import { ResetButton } from '../../../ResetButton';
 import { TSizes } from '../../../constants';
 import { useInputStyles } from '../../../_hooks/useInputStyles';
+import { getLabelText } from '../../../../../utils/getLabelText';
 
 export type TProps = Pick<TInputLabelProps, 'inFocus' | 'label' | 'required'> &
     Pick<
@@ -81,7 +82,7 @@ export const Input = forwardRef<HTMLInputElement, TProps>(
                     {modernPlaceholder}
                     <PureInput
                         id={inputId}
-                        aria-label={label && !inputLabel ? label : undefined}
+                        aria-label={inputLabel ? undefined : getLabelText(label)}
                         ref={ref}
                         hasError={hasError}
                         inFocus={inFocus}

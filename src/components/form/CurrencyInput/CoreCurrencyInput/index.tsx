@@ -8,6 +8,7 @@ import { TPureInputPalette } from '../../PureInput/palette';
 import { CurrencyInputProps } from 'react-currency-input-field';
 import { useInputStyles } from '../../_hooks/useInputStyles';
 import { DECIMAL_SEPARATOR, normalizeDecimalSeparator } from './normalizeDecimalSeparator';
+import { getLabelText } from '../../../../utils/getLabelText';
 
 export type TProps = Pick<
     CurrencyInputProps,
@@ -66,7 +67,7 @@ export const CoreCurrencyInput: FC<TProps> = ({
                 {modernPlaceholder}
                 <StyledCurrencyInputFromLibrary
                     id={inputId}
-                    aria-label={label && !inputLabel ? label : undefined}
+                    aria-label={inputLabel ? undefined : getLabelText(label)}
                     $palette={palette}
                     $hasBorder={!useModernStyles || hasError}
                     $paddingLeft={18}
