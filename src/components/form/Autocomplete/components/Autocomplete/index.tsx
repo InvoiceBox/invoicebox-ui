@@ -29,6 +29,7 @@ import { TAutocompleteDefaultOptionPalette } from '../AutocompleteDefaultOption/
 import { LABEL_PADDING } from '../../../InputLabel/constants';
 import { useInputStyles } from '../../../_hooks/useInputStyles';
 import { ModernPlaceholder } from '../../../ModernPlaceholder';
+import { getLabelText } from '../../../../../utils/getLabelText';
 
 const DefaultSkeletonItem = () => (
     <S.DefaultSkeletonWrapper>
@@ -256,7 +257,7 @@ const AutocompleteInner = forwardRef<HTMLInputElement, TProps>(
                         )}
                         <PureInput
                             id={inputId}
-                            aria-label={label && !inputLabel ? label : undefined}
+                            aria-label={inputLabel ? undefined : getLabelText(label)}
                             ref={ref}
                             hasError={hasError}
                             inFocus={inFocus}

@@ -22,6 +22,7 @@ import { useMobile } from '../../../hooks/useMedia';
 import { MODERN_STYLE_SIZE_PARAMS_MAP, TSizes } from '../constants';
 import { ModernPlaceholder } from '../ModernPlaceholder';
 import { useInputStyles } from '../_hooks/useInputStyles';
+import { getLabelText } from '../../../utils/getLabelText';
 
 type TFieldProps = Pick<TPureInputProps, 'name' | 'onBlur' | 'onFocus'> & {
     value: string;
@@ -347,7 +348,7 @@ export const PhoneInput: FC<TProps> = ({
                 >
                     <PureInput
                         id={inputId}
-                        aria-label={label && !inputLabel ? label : undefined}
+                        aria-label={inputLabel ? undefined : getLabelText(label)}
                         hasError={hasPureInputError}
                         inFocus={inFocus}
                         name={name}
